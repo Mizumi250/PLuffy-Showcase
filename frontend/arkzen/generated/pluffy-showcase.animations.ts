@@ -1,7 +1,7 @@
 // ============================================================
 // ARKZEN GENERATED ANIMATIONS — pluffy-showcase
 // DO NOT EDIT DIRECTLY. Edit the tatemono file instead.
-// Generated: 2026-11-30T05:24:55.866Z
+// Generated: 2026-12-10T14:42:35.580Z
 // ============================================================
 
 import { gsap } from 'gsap'
@@ -10,10 +10,11 @@ import React from 'react'
 
 gsap.registerPlugin(ScrollTrigger)
 
-const PROMPT = 'A warung site with a menu page and a table booking form'
+const PROMPT = 'Make me a clinic booking app'
 
 export const pluffyShowcaseAnimations = (pageRef: React.RefObject<HTMLDivElement | null>) => {
-    const root = pageRef.current
+  
+  const root = pageRef.current
   if (!root) return () => {}
 
   // Each Studio window is drawn at 1120 by 690 and scaled to its stage, so its layout never reflows.
@@ -59,9 +60,9 @@ export const pluffyShowcaseAnimations = (pageRef: React.RefObject<HTMLDivElement
     root.querySelectorAll<HTMLElement>('.pf-scene .pf-win').forEach((w) => { const { q } = tools(w); gsap.set(q('.pf-to, .pf-rail-x, .pf-ex-cmd .x'), { autoAlpha: 1 }); q('.pf-tx').forEach((t) => { (t as HTMLElement).textContent = (t as HTMLElement).dataset.t ?? '' }); gsap.set(q('.pf-dock'), { y: 0 }) })
     gsap.set('.pf-rl, .pf-rc-blk, .pf-rc-wrap', { autoAlpha: 1 }); gsap.set('.pf-rc-cover', { autoAlpha: 0 })
     root.querySelectorAll('.pf-cs span').forEach((s, i, all) => s.classList.toggle('on', i === all.length - 1))
-    // Pairing: show the finished state, the phone already on its Tasks screen.
+    // Pairing: show the finished state on the phone's Home tab.
     const pr = root.querySelector<HTMLElement>('#pair-phone'), pt = root.querySelector<HTMLElement>('#pair-term')
-    if (pr) { const pq = gsap.utils.selector(pr); gsap.set(pq('.pf-hid'), { autoAlpha: 1 }); gsap.set(pq('.pf-ph-c, .pf-ph-on'), { autoAlpha: 0 }) }
+    if (pr) { const pq = gsap.utils.selector(pr); gsap.set(pq('.pf-hid'), { autoAlpha: 1 }); gsap.set(pq('.pf-ph-c'), { autoAlpha: 0 }) }
     if (pt) { gsap.set(gsap.utils.selector(pt)('.pf-hid'), { autoAlpha: 1 }); const c = pt.querySelector<HTMLElement>('.pf-ptx'); if (c) c.textContent = c.dataset.t ?? '' }
   })
 
@@ -72,18 +73,21 @@ export const pluffyShowcaseAnimations = (pageRef: React.RefObject<HTMLDivElement
       const { q, at } = tools(hero)
       const prompt = at('.pf-w-prompt', 0.3, 0.3), write = at('.pf-w-write'), check = at('.pf-w-check'), chev = at('.pf-w-chev'), home = at('.pf-nav-home', 0.4)
       const typed = hero.querySelector<HTMLElement>('.pf-typed')
+      const status = hero.querySelector<HTMLElement>('.pf-hana-status')
+      const hana = hero.querySelector<HTMLElement>('.pf-home-stage')
       const o = { n: 0 }
       const tl = gsap.timeline({ repeat: -1, repeatDelay: 1.6, defaults: { ease: 'power2.inOut' } })
-      tl.set(q('.pf-v-home'), { autoAlpha: 1 }, 0).set(q('.pf-v-ed, .pf-side-new'), { autoAlpha: 0 }, 0)
+      tl.set(q('.pf-v-home'), { autoAlpha: 1 }, 0).set(q('.pf-v-ed'), { autoAlpha: 0 }, 0)
         .set(q('.pf-rail-i, .pf-code-l, .pf-t-l'), { autoAlpha: 0 }, 0).set(q('.pf-dock'), { y: 212 }, 0)
         .set(q('.pf-cursor'), { display: 'block', autoAlpha: 0, x: prompt.x + 160, y: prompt.y + 110 }, 0)
-        .call(() => { if (typed) typed.textContent = ''; setActive(hero, 'home') }, [], 0)
+        .call(() => { if (typed) typed.textContent = ''; if (status) { status.classList.remove('thinking'); status.querySelector('span')!.textContent = 'Double-click to talk' }; hana?.classList.remove('pf-hana-busy'); setActive(hero, 'home') }, [], 0)
         .to(q('.pf-cursor'), { autoAlpha: 1, x: prompt.x, y: prompt.y, duration: 0.9 }, 0.4)
         .fromTo(o, { n: 0 }, { n: PROMPT.length, duration: 2.4, ease: 'none', onUpdate: () => { if (typed) typed.textContent = PROMPT.slice(0, Math.round(o.n)) } }, 1.5)
         .to(q('.pf-cursor'), { x: write.x, y: write.y, duration: 0.8 }, 4.2)
         .add(() => press(q('.pf-w-write')), 5.1)
+        .call(() => { if (status) { status.classList.add('thinking'); status.querySelector('span')!.textContent = 'Hana is thinking' }; hana?.classList.add('pf-hana-busy') }, [], 5.2)
         .to(q('.pf-v-home'), { autoAlpha: 0, duration: 0.3 }, 5.4).to(q('.pf-v-ed'), { autoAlpha: 1, duration: 0.3 }, 5.4)
-        .call(() => setActive(hero, 'new'), [], 5.4).to(q('.pf-side-new'), { autoAlpha: 1, duration: 0.3 }, 5.4)
+        .call(() => setActive(hero, 'new'), [], 5.4)
         .to(q('.pf-rail-i'), { autoAlpha: 1, stagger: 0.16, duration: 0.25 }, 5.7)
         .to(q('.pf-code-l'), { autoAlpha: 1, stagger: 0.15, duration: 0.15, ease: 'none' }, 5.8)
         .to(q('.pf-cursor'), { x: check.x, y: check.y, duration: 0.8 }, 7.8)
@@ -95,7 +99,7 @@ export const pluffyShowcaseAnimations = (pageRef: React.RefObject<HTMLDivElement
         .to(q('.pf-dock'), { y: 212, duration: 0.5 }, 12.7)
         .to(q('.pf-cursor'), { x: home.x, y: home.y, duration: 0.8 }, 13.6)
         .to(q('.pf-v-ed'), { autoAlpha: 0, duration: 0.3 }, 14.5).to(q('.pf-v-home'), { autoAlpha: 1, duration: 0.3 }, 14.5)
-        .call(() => { if (typed) typed.textContent = ''; setActive(hero, 'home') }, [], 14.5)
+        .call(() => { if (typed) typed.textContent = ''; if (status) { status.classList.remove('thinking'); status.querySelector('span')!.textContent = 'Double-click to talk' }; hana?.classList.remove('pf-hana-busy'); setActive(hero, 'home') }, [], 14.5)
         .to(q('.pf-cursor'), { autoAlpha: 0, duration: 0.3 }, 14.8)
       ScrollTrigger.create({ trigger: '#hero-win', start: 'top bottom', end: 'bottom top', onToggle: (s) => tl.paused(!s.isActive) })
     }
@@ -118,7 +122,7 @@ export const pluffyShowcaseAnimations = (pageRef: React.RefObject<HTMLDivElement
       const tap = () => gsap.to(pq('.pf-tap'), { scale: 0.7, duration: 0.1, yoyo: true, repeat: 1 })
       const tl = gsap.timeline({ repeat: -1, repeatDelay: 1.8, defaults: { ease: 'power2.inOut' } })
       tl.set(pq('.pf-hid'), { autoAlpha: 0 }, 0).set(tq('.pf-hid'), { autoAlpha: 0 }, 0)
-        .set(pq('.pf-ph-c, .pf-ph-on'), { autoAlpha: 1 }, 0)
+        .set(pq('.pf-ph-c'), { autoAlpha: 1 }, 0)
         .set(pq('.pf-tap'), { autoAlpha: 0, x: 170, y: 540, scale: 1 }, 0)
         .call(() => { [cmd, addr, pin].forEach((e) => { if (e) e.textContent = '' }) }, [], 0)
       typeTo(tl, cmd ?? undefined, 0.4, 1.4)
@@ -133,13 +137,9 @@ export const pluffyShowcaseAnimations = (pageRef: React.RefObject<HTMLDivElement
       tl.to(pq('.pf-tap'), { x: b.x, y: b.y, duration: 0.6 }, 7.9)
         .add(() => press(pq('.pf-ph-btn')), 8.55)
         .to(tq('.pf-pl-b'), { autoAlpha: 1, duration: 0.2 }, 9.0)
-        .to(pq('.pf-ph-c'), { autoAlpha: 0, duration: 0.35 }, 9.1).to(pq('.pf-ph-t'), { autoAlpha: 1, duration: 0.35 }, 9.1)
+        .to(pq('.pf-ph-c'), { autoAlpha: 0, duration: 0.35 }, 9.1).to(pq('.pf-ph-home'), { autoAlpha: 1, duration: 0.35 }, 9.1)
         .to(pq('.pf-tap'), { autoAlpha: 0, duration: 0.2 }, 9.1)
-        .to(pq('.pf-ph-r1'), { autoAlpha: 1, duration: 0.3 }, 9.7)
-        .to(pq('.pf-ph-r2'), { autoAlpha: 1, duration: 0.3 }, 10.2)
-        .to(pq('.pf-ph-tl'), { autoAlpha: 1, stagger: 0.55, duration: 0.2, ease: 'none' }, 10.8)
-        .to(pq('.pf-ph-on'), { autoAlpha: 0, duration: 0.2 }, 12.6).to(pq('.pf-ph-fin'), { autoAlpha: 1, duration: 0.2 }, 12.6)
-        .to({}, { duration: 1.2 }, 13.0)
+        .to({}, { duration: 1.8 }, 9.7)
       const st = ScrollTrigger.create({ trigger: '#pair-phone', start: 'top bottom', end: 'bottom top', onToggle: (s) => tl.paused(!s.isActive) })
       tl.paused(!st.isActive)
     }
@@ -218,8 +218,8 @@ export const pluffyShowcaseAnimations = (pageRef: React.RefObject<HTMLDivElement
         .to(q('.pf-rc-cover'), { scaleY: 0, duration: 1.4, ease: 'power3.inOut' }, 11.4).to({}, { duration: 1 }, 13.2)
     })
 
-    // Platforms and roadmap rows arrive as they are reached.
-    gsap.utils.toArray<HTMLElement>('.pf-plat-row, .pf-plan').forEach((el) => {
+    // Platform rows and capability cards arrive as they are reached.
+    gsap.utils.toArray<HTMLElement>('.pf-plat-row, .pf-capability').forEach((el) => {
       gsap.from(el, { y: 28, opacity: 0, duration: 0.7, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 90%', once: true } })
     })
     // Each screenshot card arrives on its own, when you scroll to it.

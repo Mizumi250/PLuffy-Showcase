@@ -3,6 +3,7 @@
 **/.next/
 **/.env
 **/.env.local
+**/.env.production
 deploy.env
 *.log
 .DS_Store

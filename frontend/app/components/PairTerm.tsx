@@ -3,12 +3,12 @@
 // ARKZEN GENERATED COMPONENT — PairTerm
 // Source: @arkzen:components (pluffy-showcase)
 // DO NOT EDIT DIRECTLY. Edit the tatemono file instead.
-// Generated: 2026-11-30T05:24:56.010Z
+// Generated: 2026-12-10T14:42:35.717Z
 // ============================================================
 
 import React, { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
-import { ArrowUpRight, Building2, ChevronDown, CircleCheck, CodeXml, Copy, Download, Home, Laptop, ListChecks, MessageSquare, Plus, Puzzle, RefreshCw, Search, Settings, Terminal, Upload } from 'lucide-react'
+import { ArrowUpRight, Building2, ChevronDown, CircleCheck, CodeXml, Copy, Download, Home, Laptop, ListTree, Mic, Moon, MoreHorizontal, Plus, Puzzle, Search, Send, Settings, Smartphone, Terminal, Upload } from 'lucide-react'
 
 export const PairTerm = () => (
   <div className="pf-pterm" id="pair-term" role="img" aria-label="What the laptop prints when the bridge starts: an address, a 6 digit pairing PIN, then a line saying the phone paired.">

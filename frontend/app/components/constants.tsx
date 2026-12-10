@@ -2,19 +2,19 @@
 // ARKZEN GENERATED SHARED CONSTANTS — pluffy-showcase
 // Source: @arkzen:components (pluffy-showcase)
 // DO NOT EDIT DIRECTLY. Edit the tatemono file instead.
-// Generated: 2026-11-30T05:24:55.949Z
+// Generated: 2026-12-10T14:42:35.669Z
 // ============================================================
 
 import React, { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
-import { ArrowUpRight, Building2, ChevronDown, CircleCheck, CodeXml, Copy, Download, Home, Laptop, ListChecks, MessageSquare, Plus, Puzzle, RefreshCw, Search, Settings, Terminal, Upload } from 'lucide-react'
+import { ArrowUpRight, Building2, ChevronDown, CircleCheck, CodeXml, Copy, Download, Home, Laptop, ListTree, Mic, Moon, MoreHorizontal, Plus, Puzzle, Search, Send, Settings, Smartphone, Terminal, Upload } from 'lucide-react'
 
 
 export const REPO_URL = 'https://github.com/Mizumi250/Pluffy'
 
-export const RELEASE_URL = 'https://github.com/Mizumi250/Pluffy/releases/tag/v1.0.8'
+export const RELEASE_URL = 'https://github.com/Mizumi250/Pluffy/releases/tag/v1.1.0'
 
-export const DOWNLOAD_URL = 'https://github.com/Mizumi250/Pluffy/releases/download/v1.0.8/PluffyStudio-portable.exe'
+export const DOWNLOAD_URL = 'https://github.com/Mizumi250/Pluffy/releases/download/v1.1.0/Pluffy.Studio.Setup.0.1.0.exe'
 
 export const CLONE_CMD = 'git clone https://github.com/Mizumi250/Pluffy.git'
 
@@ -25,8 +25,6 @@ export const IMG_BASE = '/tatemonos/pluffy-showcase/assets/images/'
 export const AZ = '@' + 'arkzen'
 
 export const PETAL = 'M0 -2.5 C -6.5 -7 -6.5 -13 -3 -14.5 L 0 -12 L 3 -14.5 C 6.5 -13 6.5 -7 0 -2.5 Z'
-
-export const SIDE_NAMES = ['kairo', 'kotoba', 'cafe-teresita', 'rubik-solver', 'shan-shan', 'jo-payroll']
 
 export const RAIL = [['meta', 'Shared', 1, '#b0642f'], ['web:page:index', 'Web', 8, '#c2415b'], ['web:page:menu', 'Web', 19, '#c2415b'], ['web:page:booking', 'Web', 34, '#c2415b']]
 

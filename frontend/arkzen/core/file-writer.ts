@@ -14,7 +14,7 @@
 //   /* @arkzen:file:<id>:end */
 //
 // Where `path` lands:
-//   index.html               → custom/<tatemono-name>/index.html   (default)
+//   index.html               → engine/custom/<tatemono-name>/index.html   (default)
 //   {frontend}/public/a.txt  → active web stack folder     (arkzen.json activeStack)
 //   {app}/...                → active app stack folder     (activeAppStack)
 //   {desktop}/...            → active desktop stack folder (activeDesktopStack)
@@ -33,7 +33,7 @@
 //     .arkzen/free-files/<name>.json. When a block is deleted or its path
 //     changes, the old file is removed on the next build; when the tatemono
 //     itself is removed (or loses all its file blocks), everything it wrote
-//     is removed. Empty folders under custom/ are pruned.
+//     is removed. Empty folders under engine/custom/ are pruned.
 //
 // Synced into every stack's arkzen/core/ via ENGINE_FILES (shared-sync.ts).
 // Called from triggerBackendBuild() (backend-bridge.ts), which every
@@ -249,7 +249,7 @@ function planFileBlocks(
       base = root
       rest = raw.replace(/^\/+/, '')
     } else {
-      base = path.join(root, 'custom', name)
+      base = path.join(root, 'engine', 'custom', name)
       rest = raw
     }
 
@@ -348,10 +348,10 @@ function ownedByAnother(root: string, name: string, rel: string): boolean {
   return false
 }
 
-/** Removes empty folders under custom/ (stops at custom/ itself). */
+/** Removes empty folders under engine/custom/ (stops at engine/custom/ itself). */
 function pruneEmptyDirs(root: string, rel: string): void {
-  if (!rel.startsWith('custom/')) return
-  const stop = path.join(root, 'custom')
+  if (!rel.startsWith('engine/custom/')) return
+  const stop = path.join(root, 'engine', 'custom')
   let dir = path.dirname(path.join(root, ...rel.split('/')))
   while (dir !== stop && isInside(stop, dir)) {
     try {
@@ -407,11 +407,74 @@ export function validateFileBlocks(filePath: string, name: string): string[] {
 
 /** Writes every @arkzen:file block of a tatemono. Throws (writing nothing) if any block is invalid.
  *  Also removes files this tatemono wrote earlier that no block writes any more. */
+// ─────────────────────────────────────────────
+// Package tatemonos (those with an @arkzen:pkg:project block)
+//
+// The file blocks of a package tatemono belong INSIDE the package, like the game generators' free files:
+// engine/package (common/free-files.js) writes them into projects/package/<tatemono>/<id>/<registry>/ when the
+// package is built. The watcher therefore only CHECKS them (same path rules) and writes nothing, so they never
+// land in custom/. Header keys other than path (package:, registry:, ship:) are read by the package builder.
+// ─────────────────────────────────────────────
+
+const PACKAGE_MANIFESTS = new Set(['package.json', 'pyproject.toml', 'cargo.toml', 'cargo.lock', 'go.mod', 'go.sum', 'pom.xml', 'composer.json', 'jsr.json', 'pluffy_report.json'])
+const PACKAGE_BLOCKED  = new Set(['.git', 'node_modules', 'dist', 'build', 'target', '__pycache__', '.venv'])
+
+function checkPackageFileBlocks(content: string): string[] {
+  const errors: string[] = []
+  let blocks: FreeFileBlock[]
+  try { blocks = extractFileBlocks(content) }
+  catch (e) { return [e instanceof Error ? e.message : String(e)] }
+
+  const seenIds = new Set<string>()
+  for (const block of blocks) {
+    const tag = `@arkzen:file:${block.id}`
+    if (seenIds.has(block.id)) { errors.push(`${tag} — duplicate block id`); continue }
+    seenIds.add(block.id)
+    if (!block.path) { errors.push(`${tag} — missing "path:" in the header`); continue }
+
+    let raw = block.path.replace(/\\/g, '/').trim()
+    if (raw.includes('\0'))     { errors.push(`${tag} — path contains a null byte`); continue }
+    if (/^[A-Za-z]:/.test(raw)) { errors.push(`${tag} — drive letters are not allowed ("${raw}")`); continue }
+    const token = raw.match(/^\{([a-z]+)\}/)
+    if (token) {
+      if (token[1] !== 'package') { errors.push(`${tag} — {${token[1]}} is not available in a package; use a path inside the package (for example src/helper.ts)`); continue }
+      raw = raw.slice('{package}'.length)
+    }
+    const segments = raw.replace(/^\/+/, '').split('/').filter(s => s !== '' && s !== '.')
+    if (segments.length === 0)   { errors.push(`${tag} — path "${block.path}" does not name a file`); continue }
+    if (segments.includes('..')) { errors.push(`${tag} — ".." is not allowed in "${block.path}"`); continue }
+    const hit = segments.find(s => PACKAGE_BLOCKED.has(s))
+    if (hit) { errors.push(`${tag} — cannot write ${segments.join('/')}: "${hit}" is off limits`); continue }
+    const base = segments[segments.length - 1]
+    if (base.startsWith('.env')) { errors.push(`${tag} — cannot write ${segments.join('/')}: "${base}" is off limits`); continue }
+    if (segments.length === 1 && (PACKAGE_MANIFESTS.has(base.toLowerCase()) || /\.(csproj|nuspec)$/i.test(base))) {
+      errors.push(`${tag} — cannot write ${base}: the manifest is generated from the package blocks`)
+      continue
+    }
+  }
+  return errors
+}
+
 export function writeFreeFiles(tatemono: { filePath: string; meta: { name: string } }): FreeFileResult {
   const result: FreeFileResult = { written: [], unchanged: [], removed: [] }
 
   const content = fs.readFileSync(tatemono.filePath, 'utf-8')
   const name    = tatemono.meta.name
+
+  // A package tatemono keeps its file blocks inside the package: check them, write nothing here (see checkPackageFileBlocks).
+  if (content.includes('/* @arkzen:pkg:project')) {
+    if (hasFileBlocks(content)) {
+      const problems = checkPackageFileBlocks(content)
+      if (problems.length > 0) throw new Error(`[Arkzen Files] ${name}: ${problems.length} problem(s)\n  - ${problems.join('\n  - ')}`)
+    }
+    const projectRoot = findProjectRoot(tatemono.filePath)
+    if (projectRoot) {
+      cleanupStale(projectRoot, name, new Set(), result)   // forget anything an earlier version wrote under custom/
+      writeManifest(projectRoot, name, [])
+      logRemoved(name, result)
+    }
+    return result
+  }
 
   // No file blocks (any more): clean up whatever this tatemono wrote before.
   if (!hasFileBlocks(content)) {
